@@ -15,8 +15,16 @@ import { ScheduleModule } from './schedule/schedule.module';
 import { StopModule } from './stop/stop.module';
 import { SubscriptionModule } from './subscription/subscription.module';
 
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path'; // ✅ ต้องมีบรรทัดนี้ครับ
+
 @Module({
   imports: [
+    // 👈 2. เพิ่มท่อนนี้เข้าไปใน imports
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', 'client'), // ชี้ไปที่โฟลเดอร์ client ที่เราก๊อปมา
+      exclude: ['/api/(.*)'], // บอกว่าถ้าขึ้นต้นด้วย /api ไม่ต้องไปหาไฟล์ (ให้วิ่งเข้า Controller ปกติ)
+    }),
     ConfigModule.forRoot({
       isGlobal: true,
     }),

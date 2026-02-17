@@ -110,7 +110,7 @@ export class AuthService {
   }
 
   /* =========================
-      GET USER PROFILE
+      GET USER PROFILE (แก้ไขแล้ว ✅)
      ========================= */
   async getUserProfile(userId: number) {
     const user = await this.prisma.user.findUnique({
@@ -125,10 +125,14 @@ export class AuthService {
         faculty: {
           select: { name: true },
         },
-        // ✅ เพิ่มส่วนนี้: ดึงข้อมูล Driver และ Bus ที่ผูกอยู่
         driver: {
           include: {
-            bus: true,
+            bus: {
+              include: {
+                // 👇 แก้จาก route เป็น routes (เติม s) ตามที่ Prisma แนะนำ
+                routes: true,
+              },
+            },
           },
         },
       },
@@ -140,6 +144,7 @@ export class AuthService {
 
     return user;
   }
+
   async updateProfile(
     userId: number,
     data: { firstName: string; lastName: string },
@@ -351,10 +356,6 @@ export class AuthService {
       STOP MANAGEMENT (LOCATIONS)
      ========================================= */
 
-  /* =========================================
-     STOP MANAGEMENT (LOCATIONS)
-     ========================================= */
-
   // 1. ดึงจุดจอดทั้งหมด
   async getAllStops() {
     return this.prisma.stop.findMany({
@@ -362,7 +363,7 @@ export class AuthService {
     });
   }
 
-  // 2. เพิ่มจุดจอดใหม่ (รองรับ Field ใหม่) ✅
+  // 2. เพิ่มจุดจอดใหม่
   async createStop(data: {
     name: string;
     latitude: number;
@@ -383,7 +384,7 @@ export class AuthService {
     });
   }
 
-  // 3. แก้ไขจุดจอด (รองรับ Field ใหม่) ✅
+  // 3. แก้ไขจุดจอด
   async updateStop(
     id: number,
     data: {
@@ -401,7 +402,7 @@ export class AuthService {
     });
   }
 
-  // 4. ลบจุดจอด (Logic เดิมที่ลบความสัมพันธ์ก่อน)
+  // 4. ลบจุดจอด
   async deleteStop(id: number) {
     // ลบ RouteStop
     await this.prisma.routeStop.deleteMany({ where: { stopId: id } });
@@ -410,6 +411,7 @@ export class AuthService {
 
     return this.prisma.stop.delete({ where: { id } });
   }
+
   /* =========================================
       ROUTE MANAGEMENT
      ========================================= */
@@ -531,7 +533,7 @@ export class AuthService {
   }
 
   /* =========================================
-      [UPDATED] DRIVER MANAGEMENT (ผูก Bus และสร้าง User)
+      DRIVER MANAGEMENT (ผูก Bus และสร้าง User)
      ========================================= */
 
   // 1. ดึงข้อมูลคนขับ (พร้อมข้อมูล User และ Bus)
@@ -584,8 +586,7 @@ export class AuthService {
           lastName: data.lastName,
           studentId: data.studentId || null,
           role: 'DRIVER', // ตั้งเป็น Driver เลย
-          // กรณีไม่มี Faculty จะใส่ Default = 1 หรือปล่อย null ก็ได้ (ขึ้นอยู่กับ Schema)
-          // faculty: { connect: { id: 1 } },
+          // กรณีไม่มี Faculty จะใส่ Default = 1 หรือปล่อย null ก็ได้
         },
       });
 

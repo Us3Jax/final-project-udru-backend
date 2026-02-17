@@ -4,9 +4,9 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // ✅ เปิด CORS
   app.enableCors({
-    origin: '*', // frontend
+    origin: true, // หรือระบุ 'http://localhost:5173'
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
 

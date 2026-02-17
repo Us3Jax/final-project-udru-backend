@@ -2,10 +2,7 @@ import { Module } from '@nestjs/common';
 import { NotificationGateway } from './notification.gateway';
 
 @Module({
-  imports: [
-    // ❌ ลบ ConfigModule + JwtModule ออกทั้งหมด
-  ],
-  providers: [NotificationGateway],
+  providers: [NotificationGateway], // ✅ เหลือแค่ Gateway (Socket)
   exports: [NotificationGateway],
 })
 export class NotificationsModule {}

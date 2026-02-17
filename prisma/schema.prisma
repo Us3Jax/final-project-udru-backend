@@ -22,17 +22,12 @@ model User {
   email        String         @unique
   passwordHash String
   role         Role           @default(STUDENT)
-
   firstName String
   lastName  String
-
   facultyId Int?
   faculty   Faculty? @relation(fields: [facultyId], references: [id])
-
   driver        Driver?
   subscriptions Subscription[]
-  notifications Notification[]
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -43,39 +38,25 @@ model Faculty {
   users User[]
 }
 
-/* =========================
-   DRIVER 
-   ========================= */
 model Driver {
   id        Int     @id @default(autoincrement())
   userId    Int     @unique
   phone     String
   licenseNo String
   isActive  Boolean @default(true)
-
-  // ความสัมพันธ์กับ User
   user User @relation(fields: [userId], references: [id])
-
-  // ✅ ความสัมพันธ์กับ Bus (One-to-One)
   busId Int? @unique
   bus   Bus? @relation(fields: [busId], references: [id])
 }
 
-/* =========================
-   BUS & ROUTE
-   ========================= */
 model Bus {
   id          Int     @id @default(autoincrement())
   plateNumber String  @unique
   capacity    Int
   isActive    Boolean @default(true)
-
-  // ✅ ความสัมพันธ์กับ Driver (One-to-One)
   driver Driver?
-
   routes  Route[]
-  gpsLogs GpsLog[] // ✅ Add relation to GpsLog
-
+  gpsLogs GpsLog[] 
   createdAt DateTime @default(now())
 }
 
@@ -85,15 +66,11 @@ model Route {
   startPoint String
   endPoint   String
   duration   Int
-
-  // ✅ Correctly link to Bus
   busId Int
   bus   Bus @relation(fields: [busId], references: [id])
-
   schedules  Schedule[]
   routeStops RouteStop[]
   gpsLogs    GpsLog[]
-
   createdAt DateTime @default(now())
 }
 
@@ -102,29 +79,21 @@ model Schedule {
   dayOfWeek String
   startTime String
   endTime   String
-
   routeId Int
   route   Route @relation(fields: [routeId], references: [id])
-
   createdAt DateTime @default(now())
 }
 
-/* =========================
-   STOP & SUBSCRIPTION
-   ========================= */
 model Stop {
   id        Int   @id @default(autoincrement())
   name      String
   latitude  Float
   longitude Float
-
   description    String? // รายละเอียดสถานที่
   imageUrl       String? // ลิงก์รูปภาพ
   operatingHours String? // เวลาเปิด-ปิด
-
   routeStops    RouteStop[]
   subscriptions Subscription[]
-
   createdAt DateTime @default(now())
 }
 
@@ -133,46 +102,22 @@ model RouteStop {
   routeId   Int
   stopId    Int
   stopOrder Int
-
   route Route @relation(fields: [routeId], references: [id])
   stop  Stop  @relation(fields: [stopId], references: [id])
-
   createdAt DateTime @default(now())
-
   @@unique([routeId, stopOrder])
 }
 
-/* =========================
-   GPS
-   ========================= */
 model GpsLog {
   id      Int @id @default(autoincrement())
   routeId Int
-  busId   Int // ✅ Changed from vehicleId to busId
-
+  busId   Int 
   latitude  Float
   longitude Float
   speed     Float?
-
   createdAt DateTime @default(now())
-
   route Route @relation(fields: [routeId], references: [id])
-  bus   Bus   @relation(fields: [busId], references: [id]) // ✅ Changed to Bus relation
-}
-
-/* =========================
-   NOTIFICATION
-   ========================= */
-model Notification {
-  id      Int     @id @default(autoincrement())
-  userId  Int
-  title   String
-  message String
-  isRead  Boolean @default(false)
-
-  createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id])
+  bus   Bus   @relation(fields: [busId], references: [id]) 
 }
 
 model Subscription {
@@ -180,7 +125,6 @@ model Subscription {
   userId   Int
   stopId   Int
   isActive Boolean @default(true)
-
   user User @relation(fields: [userId], references: [id])
   stop Stop @relation(fields: [stopId], references: [id])
 }

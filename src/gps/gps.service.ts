@@ -78,4 +78,16 @@ export class GpsService {
       },
     });
   }
+
+  // ✅ [เพิ่มส่วนนี้] ฟังก์ชันสำหรับลบข้อมูล GPS เมื่อจบงาน
+  // เพื่อให้ getActiveBuses ไม่เจอรถคันนี้อีกต่อไป
+  async remove(busId: number) {
+    // ลบ Log ทั้งหมดของรถคันนี้ (หรือจะเลือกแค่ Log ช่วงล่าสุดก็ได้)
+    // การใช้ deleteMany จะช่วยให้ไม่ Error แม้ไม่มีข้อมูล
+    return this.prisma.gpsLog.deleteMany({
+      where: {
+        busId: busId,
+      },
+    });
+  }
 }
